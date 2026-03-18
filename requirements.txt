@@ -1,0 +1,10 @@
+# Socket Chat Application
+# =======================
+# All dependencies are from Python's standard library.
+# No external packages required!
+#
+# Python >= 3.10 recommended (for type hints like dict | None)
+#
+# Standard library modules used:
+#   socket, threading, json, struct, hashlib,
+#   tkinter, argparse, datetime, sys, os

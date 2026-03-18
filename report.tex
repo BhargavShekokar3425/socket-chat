@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+
+% ----- PACKAGES -----
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, shadows, backgrounds, calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings, skins, breakable}
+\usepackage{tgheros}
+\renewcommand*\familydefault{\sfdefault} % Sleek sans-serif font
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+% ----- COLOR PALETTE -----
+\definecolor{primary}{HTML}{0f0f1a}
+\definecolor{secondary}{HTML}{1a1a2e}
+\definecolor{accent}{HTML}{6c63ff}
+\definecolor{accent2}{HTML}{00d2ff}
+\definecolor{textlight}{HTML}{e8e8f0}
+\definecolor{textmuted}{HTML}{8888aa}
+\definecolor{codebg}{HTML}{16213e}
+\definecolor{terminalbg}{HTML}{000000}
+\definecolor{success}{HTML}{00e676}
+
+% ----- TITLE STYLING -----
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{accent}}{\thesection}{1em}{}[{\titlerule[0.8pt]}]
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{accent2}}{\thesubsection}{1em}{}
+
+% ----- CODE LISTING STYLING -----
+\lstset{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small\color{textlight},
+    keywordstyle=\color{accent2}\bfseries,
+    stringstyle=\color{success},
+    commentstyle=\color{textmuted}\itshape,
+    numberstyle=\tiny\color{textmuted},
+    numbers=left,
+    stepnumber=1,
+    frame=none,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    xleftmargin=15pt,
+    xrightmargin=15pt,
+}
+
+\newtcolorbox{codebox}[1][]{
+    enhanced,
+    colback=codebg,
+    colframe=secondary,
+    boxrule=1pt,
+    arc=4pt,
+    drop shadow,
+    title={#1},
+    coltitle=white,
+    fonttitle=\bfseries\ttfamily,
+    attach boxed title to top left={xshift=10pt, yshift=-10pt},
+    boxed title style={colback=accent, arc=3pt, boxrule=0pt}
+}
+
+\newtcolorbox{terminal}[1][Terminal]{
+    enhanced,
+    colback=terminalbg,
+    colframe=secondary,
+    boxrule=1.5pt,
+    arc=4pt,
+    drop shadow,
+    title={\textcolor{success}{\textbullet}\ \textcolor{yellow}{\textbullet}\ \textcolor{red}{\textbullet}\quad\large\bfseries\ttfamily #1},
+    coltitle=textlight,
+    fonttitle=\bfseries\ttfamily,
+    colbacktitle=secondary,
+    attach boxed title to top left={yshift=0pt},
+    boxed title style={colback=secondary, arc=0pt, boxrule=0pt, width=\linewidth},
+    fontupper=\ttfamily\small\color{success}
+}
+
+% ----- DOCUMENT START -----
+\begin{document}
+
+% ----- COVER PAGE -----
+\begin{center}
+    \vspace*{2cm}
+    {\fontsize{40}{48}\selectfont\color{primary}\textbf{SocketChat}} \\[1cm]
+    {\LARGE\textbf{Network Communication Model Implementations}} \\[0.5cm]
+    {\Large Question-wise Solutions \& Architecture} \\[2.5cm]
+    
+    \begin{tikzpicture}
+        % Decorative Graphic
+        \node[circle, fill=accent, minimum size=8cm] (c1) {};
+        \node[circle, fill=accent2, minimum size=6cm] (c2) at (1,-1) {};
+        \node[circle, fill=secondary, minimum size=4cm] (c3) at (-1,1) {};
+        \node[font=\Huge, text=white] at (0,0) {TCP/IP};
+    \end{tikzpicture}
+    
+    \vfill
+    {\Large \textbf{Socket Programming Lab}} \\[0.8cm]
+    {\large \textbf{Name:} Bhargav Shekokar} \\[0.2cm]
+    {\large \textbf{Roll Number:} B23CS1008} \\[1cm]
+    {\Large \textbf{Implementation \& Theory Report}} \\
+    \vspace{0.5cm}
+\end{center}
+
+
+% ----- BACKGROUND THEORY -----
+\section{Background: Understanding Network Sockets}
+
+\subsection{The Client-Server Communications Model}
+At the core of the digital age, whether you are sending an email, requesting a web page, or chatting in real-time, lies the \textbf{Client-Server Communication Model}. In this architecture, roles are distinctly divided:
+\begin{itemize}[label=\textcolor{accent}{$\diamond$}]
+    \item \textbf{The Server:} An always-on process whose sole purpose is to listen for incoming requests and broadcast or serve data.
+    \item \textbf{The Client:} A dynamic endpoint that initiates contact with the server to request resources or send information.
+\end{itemize}
+
+\subsection{Sockets and The Network Stack}
+A \textbf{socket} acts as the fundamental doorway for this communication. It is an abstract endpoint located primarily at the \textbf{Application Layer} of the OSI model, yet it directly commands the \textbf{Transport Layer} (usually TCP or UDP) to dispatch and receive byte streams reliably across physical networks.
+
+Each socket on a network is uniquely defined by:
+\begin{enumerate}
+    \item \textbf{IP Address:} Functions as the digital coordinate dictating \textit{where} the machine is located (e.g., \texttt{127.0.0.1}).
+    \item \textbf{Port Number:} Functions as the conceptual door dictating \textit{which application} on that machine should receive the data (e.g., \texttt{5000}).
+\end{enumerate}
+
+\vspace{1.5cm}
+
+% Diagram: Transport Layer
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, fill=secondary, text=white, minimum width=3.5cm, minimum height=1.2cm, align=center, drop shadow},
+    arrow/.style={-{Stealth[length=3mm]}, thick, accent2, shorten >= 4pt, shorten <= 4pt}
+]
+    \node[box, fill=accent] (app1) {Client Application};
+    \node[box, right=6cm of app1, fill=accent] (app2) {Server Application};
+    
+    \node[box, below=2cm of app1] (sock1) {Client Socket\\(IP : Port)};
+    \node[box, below=2cm of app2] (sock2) {Server Socket\\(IP : Port)};
+    
+    \node[box, draw=none, fill=none, text=black, below=2cm of sock1] (net1) {\Large TCP/IP Network};
+    \node[box, draw=none, fill=none, text=black, below=2cm of sock2] (net2) {\Large TCP/IP Network};
+    
+    \draw[arrow] (app1) -- (sock1);
+    \draw[arrow, <->] (sock1) -- (sock2) node[midway, above=0.3cm, align=center] {Byte stream via\\Transport Layer};
+    \draw[arrow] (sock2) -- (app2);
+\end{tikzpicture}
+\captionof{figure}{Clean isolation of Sockets within the Application Flow.}
+\end{center}
+
+
+% ----- QUESTION 1 -----
+\section{Question 1: One-to-One Chat Application Using Python Sockets}
+
+\textbf{Objective:} Design and implement a terminal-based one-to-one chat application using Python socket programming, enabling two users to communicate over a network in real time.
+\vspace{0.5cm}
+
+\subsection{Architectural Flow}
+The fundamental lifecycle of the 1:1 TCP server operates synchronously during connection, then diverges into asynchronous threads to allow bi-directional, non-blocking I/O via the terminal and GUI interfaces.
+
+\vspace{1cm}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=2cm and 4cm,
+    flowstep/.style={rectangle, draw=accent, fill=white, thick, rounded corners, minimum width=3.5cm, minimum height=1cm, align=center, drop shadow},
+    arrow/.style={-{Stealth}, thick, secondary, shorten >= 3pt, shorten <= 3pt}
+]
+    % Nodes
+    \node[flowstep] (server) {\textbf{Server:} \texttt{socket()}};
+    \node[flowstep, right=of server] (client) {\textbf{Client:} \texttt{socket()}};
+    
+    \node[flowstep, below=of server] (bind) {\texttt{bind((IP, Port))}};
+    \node[flowstep, below=of bind] (listen) {\texttt{listen(1)}};
+    \node[flowstep, below=of listen] (accept) {\texttt{accept()}};
+    
+    \node[flowstep, below=of client, yshift=-4cm] (connect) {\texttt{connect((IP, Port))}};
+    
+    % Threads (spaced out for clarity)
+    \node[flowstep, fill=accent, text=white, below=2.5cm of accept, xshift=-2.2cm] (s_recv) {Recv Thread};
+    \node[flowstep, fill=accent, text=white, right=1.5cm of s_recv] (s_send) {Send Thread};
+    
+    \node[flowstep, fill=accent2, text=white, below=2.5cm of connect, xshift=2.2cm] (c_recv) {Recv Thread};
+    \node[flowstep, fill=accent2, text=white, left=1.5cm of c_recv] (c_send) {Send Thread};
+    
+    % Edges
+    \draw[arrow] (server) -- (bind);
+    \draw[arrow] (bind) -- (listen);
+    \draw[arrow] (listen) -- (accept);
+    \draw[arrow] (client) -- (connect);
+    \draw[arrow, dashed, accent2] (connect) -- (accept) node[midway, above=0.1cm] {TCP Handshake};
+    
+    \draw[arrow] (accept) -- (s_recv);
+    \draw[arrow] (accept) -- (s_send);
+    
+    \draw[arrow] (connect) -- (c_recv);
+    \draw[arrow] (connect) -- (c_send);
+    
+    % Cross communication
+    \draw[arrow, dashed, thick, <->] (s_send) -- (c_recv);
+    \draw[arrow, dashed, thick, <->] (c_send) -- (s_recv);
+\end{tikzpicture}
+\captionof{figure}{Diagrammatic representation of the 1:1 Bi-directional threaded execution.}
+\end{center}
+
+\vspace{1cm}
+
+\subsection{Implementation Details (Question 1)}
+
+\begin{codebox}[Server Setup \& Acceptance]
+\begin{lstlisting}
+import socket
+import threading
+
+server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+server_socket.bind(("127.0.0.1", 5000))
+server_socket.listen(1)
+
+# Execution blocks here until a client connects
+conn, addr = server_socket.accept()
+\end{lstlisting}
+\end{codebox}
+
+\begin{codebox}[Asynchronous Message Pipeline]
+\begin{lstlisting}
+# Run concurrently to prevent blocking execution
+def receive_messages(conn):
+    while True:
+        data = conn.recv(1024)
+        if not data: break
+        print(f"Peer: {data.decode('utf-8')}")
+
+threading.Thread(target=receive_messages, args=(conn,), daemon=True).start()
+
+# Main thread continues looping to handle outbound messages
+while True:
+    msg = input("You: ")
+    conn.send(msg.encode('utf-8'))
+\end{lstlisting}
+\end{codebox}
+
+\vspace{1cm}
+
+\subsection{Output Summary (Question 1)}
+
+\begin{terminal}[Server Side Output Log]
++------------------------------------------+\\
+|   One-to-One Chat Server                 |\\
+|   Listening on 127.0.0.1:5000            |\\
+|   Waiting for a client to connect...     |\\
++------------------------------------------+\\
+\\
+\textcolor{yellow}{[12:45:01]} \textcolor{white}{[NEW] Client connected from 127.0.0.1:49204}\\
+\textcolor{white}{    Type your messages below. Send 'exit' to end.}\\
+\\
+\textcolor{white}{You: }Hello there, Client. I am ready.\\
+\textcolor{accent2}{[MSG] Client [12:45:10]:} \textcolor{white}{Wow! Real-time bidirectional IO!}
+\end{terminal}
+
+
+
+% ----- QUESTION 2 -----
+\section{Question 2: Group Chat Application Using Python Sockets}
+
+\textbf{Objective:} Design and implement a multi-client group chat system using Python sockets where multiple users can communicate simultaneously through a central server.
+\vspace{0.5cm}
+
+\subsection{Multi-Client Architecture}
+Transforming a 1:1 chat into a multi-client room changes the paradigm. The server no longer just exchanges messages; it acts as an \textit{omniscient central router}, maintaining an active dictionary mapping sockets to user identities.
+
+\vspace{1.5cm}
+
+\begin{center}
+\begin{tikzpicture}[
+    clientnode/.style={circle, draw=accent, fill=accent!10, very thick, text width=2.5cm, align=center, inner sep=10pt, drop shadow},
+    servernode/.style={rectangle, draw=accent2, fill=secondary, thick, rounded corners, minimum width=5cm, minimum height=2.5cm, text=white, align=center, drop shadow},
+    arrow/.style={-{Stealth[length=3mm]}, very thick, accent, shorten >= 5pt, shorten <= 5pt}
+]
+    \node[servernode] (server) {\Large \textbf{Central Router Server}\\[0.3cm] Maintains Dictionary:\\[0.1cm] \texttt{\{socket: "username"\}}};
+    
+    \node[clientnode] (c1) [above left=2cm and 2.5cm of server] {\textbf{Client 1}\\(Alice)};
+    \node[clientnode] (c2) [above right=2cm and 2.5cm of server] {\textbf{Client 2}\\(Bob)};
+    \node[clientnode] (c3) [below=2.5cm of server] {\textbf{Client 3}\\(Charlie)};
+    
+    \draw[arrow, <->] (c1) -- (server) node[midway, sloped, above=0.2cm, text=black] {\texttt{Threaded I/O}};
+    \draw[arrow, <->] (c2) -- (server);
+    \draw[arrow, <->] (c3) -- (server);
+\end{tikzpicture}
+\captionof{figure}{Multi-client dynamic broadcast architecture representing server as a router.}
+\end{center}
+
+\vspace{1.5cm}
+
+\subsection{Reliable Broadcasting Logic (Question 2)}
+When any client transmits a packet, the server's primary loop decapsulates the message and triggers an iteration over all sibling sockets to broadcast it. It leverages \texttt{threading.Lock()} to ensure that iterating over the socket map is thread-safe. 
+
+\begin{codebox}[Broadcast Implementation]
+\begin{lstlisting}
+self.clients: dict[socket.socket, str] = {}
+self.lock = threading.Lock()
+
+def _broadcast(self, message: dict, exclude: socket.socket = None):
+    # Lock thread during iteration to prevent drops
+    with self.lock:
+        targets = list(self.clients.keys())
+        
+    for sock in targets:
+        if sock is exclude:
+            continue
+        try:
+            send_message(sock, message) # JSON payload sent
+        except OSError:
+            pass # Socket dropped
+\end{lstlisting}
+\end{codebox}
+
+
+% ----- QUESTION 2 SCREENSHOT MOCKUPS -----
+\subsection{Application Interface Snapshots (Question 2)}
+
+In addition to terminal logic, a sophisticated grid-less dark mode GUI was built utilizing Tkinter. Below is the rendered outline representation of the executed Tkinter interface:
+
+\vspace{1.5cm}
+
+\begin{center}
+\begin{tikzpicture}[
+    appframe/.style={draw=secondary, rounded corners=8pt, line width=2pt, fill=primary, drop shadow={opacity=0.3, shadow xshift=2pt, shadow yshift=-2pt}},
+    header/.style={fill=secondary, rounded corners=8pt},
+    sidebar/.style={fill=secondary!50!primary},
+    bubble_recv/.style={fill=codebg, text=white, rounded corners, align=left, inner sep=8pt},
+    bubble_send/.style={fill=accent, text=white, rounded corners, align=left, inner sep=8pt},
+    inputbar/.style={fill=secondary, rounded corners=6pt}
+]
+
+    % Application Window Body
+    \filldraw[appframe] (0,0) rectangle (14, 9);
+    
+    % Header
+    \fill[header] (0, 8) rectangle (14, 9);
+    \node[text=white, font=\bfseries\large, right] at (0.5, 8.5) {--- Group Chat Application};
+    \node[text=success, font=\footnotesize\bfseries, left] at (13.5, 8.5) {\textbullet\; 3 online};
+    
+    % Sidebar
+    \fill[sidebar] (10.5, 1) rectangle (14, 8);
+    \node[text=textmuted, font=\bfseries\small, right] at (10.8, 7.5) {ACTIVE USERS};
+    \draw[secondary, thick] (10.8, 7.2) -- (13.7, 7.2);
+    
+    \node[text=white, font=\small, right] at (10.8, 6.7) {\textcolor{success}{\textbullet} \textcolor{red!60!white}{Alice (you)}};
+    \node[text=white, font=\small, right] at (10.8, 6.1) {\textcolor{success}{\textbullet} \textcolor{yellow}{Bob}};
+    \node[text=white, font=\small, right] at (10.8, 5.5) {\textcolor{success}{\textbullet} \textcolor{cyan}{Charlie}};
+    
+    % Messages Area
+    \node[text=textmuted, font=\small] at (5.25, 7.5) {\textbullet\ \textbullet\ \textbullet};
+    \node[text=textmuted, font=\scriptsize] at (5.25, 7) {Welcome to the group chat, Alice!};
+    
+    % Received Msg
+    \node[bubble_recv, text width=5cm] (m1) at (3.5, 5.8) {\textcolor{yellow}{\footnotesize\bfseries Bob}\\[2pt] Hey y'all, testing the length-prefixed protocol.};
+    \node[text=textmuted, font=\tiny, anchor=south east] at (m1.south east) {14:02};
+    
+    % Sent Msg
+    \node[bubble_send, text width=6cm] (m2) at (7, 4.0) {\textcolor{white!80!blue}{\footnotesize\bfseries You}\\[2pt] It works beautifully! The threads handle broadcasting seamlessly.};
+    \node[text=white!70!black, font=\tiny, anchor=south east] at (m2.south east) {14:04};
+    
+    % Received Msg 2
+    \node[bubble_recv, text width=4cm] (m3) at (3.0, 2.2) {\textcolor{cyan}{\footnotesize\bfseries Charlie}\\[2pt] Beautiful interface.};
+    \node[text=textmuted, font=\tiny, anchor=south east] at (m3.south east) {14:05};
+    
+    % Input Bar Area
+    \fill[inputbar] (0.5, 0.2) rectangle (10.2, 0.8);
+    \node[text=textmuted, font=\footnotesize, right] at (0.8, 0.5) {Type a message...};
+    
+    \filldraw[fill=accent, rounded corners=4pt, draw=none] (9.3, 0.3) rectangle (10.0, 0.7);
+    \node[text=white, font=\bfseries] at (9.65, 0.5) {$>$};
+
+\end{tikzpicture}
+\captionof{figure}{Clean Structural Mockup \& Snapshot of the Group Chat Tkinter Application.}
+\end{center}
+
+\vspace{1.5cm}
+
+\begin{terminal}[Terminal Log Simulation: Broadcasting]
+\textcolor{white}{[14:02:10]} \textcolor{white}{[JOIN] Alice joined from 127.0.0.1:51020  (Online: 1)}\\
+\textcolor{white}{[14:02:44]} \textcolor{white}{[JOIN] Bob joined from 127.0.0.1:51024  (Online: 2)}\\
+\textcolor{white}{[14:02:51]} \textcolor{white}{[JOIN] Charlie joined from 127.0.0.1:51025  (Online: 3)}\\
+\textcolor{accent2}{[14:02:59] Bob:} \textcolor{white}{Hey y'all, testing the length-prefixed protocol.}\\
+\textcolor{accent2}{[14:04:02] Alice:} \textcolor{white}{It works beautifully! The threads handle broadcasting...}\\
+\textcolor{accent2}{[14:05:11] Charlie:} \textcolor{white}{Beautiful interface.}\\
+\textcolor{yellow}{[14:10:00]} \textcolor{red}{[LEFT] Charlie left.  (Online: 2)}
+\end{terminal}
+
+\end{document}

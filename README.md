@@ -1,4 +1,4 @@
-# 🌐 SocketChat — Python Socket Chat Application
+#  SocketChat — Python Socket Chat Application
 
 A premium, interactive chat application built with **Python sockets** and **Tkinter GUI**, featuring both **one-to-one** and **group chat** modes. Developed as part of a Computer Networks lab to demonstrate real-world socket programming concepts.
 
@@ -9,7 +9,7 @@ A premium, interactive chat application built with **Python sockets** and **Tkin
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 socket-chat-app/
@@ -36,7 +36,7 @@ socket-chat-app/
 
 ---
 
-## ✨ Features
+##  Features
 
 ### 🔹 One-to-One Chat (Question 1)
 
@@ -63,7 +63,7 @@ socket-chat-app/
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -83,7 +83,7 @@ python3 -c "import tkinter; print('Tkinter OK')"
 
 ---
 
-## 📖 How to Run
+##  How to Run
 
 ### 🔹 Question 1: One-to-One Chat
 
@@ -105,7 +105,7 @@ python3 client.py
 python3 client.py --host 127.0.0.1 --port 6000
 ```
 
-#### Option B: GUI Mode (Recommended ⭐)
+#### Option B: GUI Mode (Recommended )
 
 **Window 1 — Host:**
 ```bash
@@ -142,7 +142,7 @@ python3 client.py --name Bob
 python3 client.py --name Charlie
 ```
 
-**GUI Mode (Recommended ⭐):**
+**GUI Mode (Recommended ):**
 ```bash
 cd group_chat
 python3 gui_client.py
@@ -152,7 +152,7 @@ python3 gui_client.py
 
 ---
 
-## 🎨 GUI Screenshots
+##  GUI Screenshots
 
 ### One-to-One Chat GUI
 - **Login Screen**: Choose to Host or Join with IP/Port configuration
@@ -213,7 +213,7 @@ Client Process (GUI)
 
 ---
 
-## 🔑 Key Socket Functions Used
+##  Key Socket Functions Used
 
 | Function | Purpose |
 |----------|---------|
@@ -229,7 +229,7 @@ Client Process (GUI)
 
 ---
 
-## 🛡️ Error Handling
+##  Error Handling
 
 - **Connection Refused**: Friendly message if server is not running
 - **Peer Disconnect**: Detects broken connections and notifies the user
@@ -238,7 +238,7 @@ Client Process (GUI)
 
 ---
 
-## 📋 Concepts Demonstrated
+## Concepts Demonstrated
 
 1. **Socket Programming** — Creating, binding, listening, accepting, connecting
 2. **Client-Server Model** — Clear separation of roles
@@ -251,21 +251,19 @@ Client Process (GUI)
 
 ---
 
-## 🤝 Contributing
+##  Contributing
 
 This is a lab project for educational purposes. Feel free to fork and extend!
 
 ---
 
-## 📜 License
+## License
 
 MIT License — use freely for learning and projects.
 
 ---
 
 <div align="center">
-
-**Built with ❤️ using Python Sockets & Tkinter**
 
 *Computer Networks Lab — Socket Programming Assignment*
 
